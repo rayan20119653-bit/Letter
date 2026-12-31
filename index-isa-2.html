@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027, Isa ✨</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (romantic serif) + Inter (clean UI) + Dancing Script (handwritten accent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#111528',
+            'midnight-light': '#1B213D',
+            blush: '#F6C6D0',
+            gold: '#E7C98B',
+            cream: '#FFF8F0',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-midnight: #111528;
+      --bg-card: rgba(27, 33, 61, 0.72);
+      --blush: #F6C6D0;
+      --gold: #E7C98B;
+      --cream: #FFF8F0;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 20%, #1E2546 0%, #111528 55%, #0A0D1A 100%);
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient twinkling starfield */
+    .star {
+      position: fixed;
+      border-radius: 9999px;
+      background: #FFF8F0;
+      opacity: 0;
+      animation: twinkle var(--duration, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.12; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.25); }
+    }
+
+    /* Tap/Click floating heart particle */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      font-size: 18px;
+      animation: floatUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 110px)) scale(1.35) rotate(var(--rot, 15deg));
+      }
+    }
+
+    /* Soft glass panel */
+    .glass-panel {
+      background: rgba(25, 31, 56, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(231, 201, 139, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 248, 240, 0.08);
+    }
+
+    /* Glowing pulse for main heart/envelope button */
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 0 0 24px rgba(246, 198, 208, 0.35), 0 0 60px rgba(231, 201, 139, 0.18);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 38px rgba(246, 198, 208, 0.6), 0 0 85px rgba(231, 201, 139, 0.32);
+        transform: scale(1.04);
+      }
+    }
+
+    .glow-pulse {
+      animation: glowPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Screen transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* 3D Flip Card styles */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Envelope animation */
+    .envelope-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      height: 195px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #252C4E 0%, #191E38 100%);
+      border: 1.5px solid rgba(231, 201, 139, 0.55);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 55%;
+      background: linear-gradient(180deg, #2E3760 0%, #222949 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 4;
+      border-top: 1px solid rgba(231, 201, 139, 0.45);
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #F9D7DF, #D98A9C 65%, #A95A6E 100%);
+      border: 2px solid rgba(231, 201, 139, 0.85);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      z-index: 5;
+      transition: all 0.4s ease;
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    /* Floating Wish Lantern animation */
+    @keyframes riseLantern {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(-50%, -30px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift, 35px)), -95vh) scale(0.45);
+      }
+    }
+
+    .wish-lantern {
+      position: fixed;
+      bottom: 18%;
+      left: 50%;
+      z-index: 70;
+      pointer-events: none;
+      animation: riseLantern 5.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typewriter cursor */
+    .type-cursor::after {
+      content: '|';
+      color: var(--gold);
+      animation: blink 0.85s step-end infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 55;
+    }
+  </style>
+</head>
+<body class="relative min-h-[100dvh] flex flex-col items-center justify-between text-cream selection:bg-blush/30 selection:text-cream">
+
+  <!-- Background star container (populated by JS) -->
+  <div id="starfield" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Utility Bar -->
+  <header class="relative z-20 w-full max-w-md px-5 pt-5 pb-2 flex items-center justify-center">
+    <!-- Subtle Progress Dots -->
+    <div id="progress-dots" class="flex items-center gap-2" aria-label="Story progress">
+      <span class="dot w-6 h-1.5 rounded-full bg-gold transition-all duration-300"></span>
+      <span class="dot w-2 h-1.5 rounded-full bg-cream/25 transition-all duration-300"></span>
+      <span class="dot w-2 h-1.5 rounded-full bg-cream/25 transition-all duration-300"></span>
+      <span class="dot w-2 h-1.5 rounded-full bg-cream/25 transition-all duration-300"></span>
+      <span class="dot w-2 h-1.5 rounded-full bg-cream/25 transition-all duration-300"></span>
+    </div>
+  </header>
+
+  <!-- Main Mobile-First Stage -->
+  <main class="relative z-10 w-full max-w-md flex-1 flex flex-col justify-center px-5 py-4">
+
+    <!-- ============================================================
+         SCREEN 1: WELCOME
+         ============================================================ -->
+    <section id="screen-1" class="screen active flex-col items-center text-center gap-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-gold/30 text-[11px] uppercase tracking-[0.18em] text-gold font-medium">
+        <span>✨</span>
+        <span>December 31, 2026 → January 1, 2027</span>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-script text-3xl text-blush">For someone unforgettable...</p>
+        <h1 id="welcome-title" class="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-cream">
+          Happy New Year,<br /><span class="text-gold italic">Isa</span>
+        </h1>
+      </div>
+
+      <!-- Glowing Animated Envelope / Heart Button -->
+      <button
+        id="start-btn"
+        type="button"
+        class="glow-pulse group relative w-44 h-44 rounded-full bg-gradient-to-br from-blush/20 via-midnight-light to-gold/15 border border-gold/45 flex flex-col items-center justify-center gap-2 transition active:scale-95"
+      >
+        <span class="text-6xl group-hover:scale-110 transition-transform duration-300">💌</span>
+        <span class="text-xs font-medium uppercase tracking-widest text-gold">Tap to open</span>
+      </button>
+
+      <p class="text-sm text-cream/70 max-w-xs leading-relaxed">
+        I made a little interactive surprise just for you. Tap anywhere for hearts, and open when you're ready ✨
+      </p>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 2: INTERACTIVE QUIZ / MINI-GAME
+         ============================================================ -->
+    <section id="screen-2" class="screen flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <p class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Step 1 of 3</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cream">
+          Quick check before you unlock your letter 😉
+        </h2>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between text-xs text-cream/60">
+          <span id="quiz-step-label">Question 1 of 2</span>
+          <span class="text-blush">Be honest!</span>
+        </div>
+
+        <h3 id="quiz-question" class="font-serif text-xl text-cream leading-snug"></h3>
+
+        <div id="quiz-options" class="grid gap-3 pt-1"></div>
+
+        <!-- Teasing feedback box -->
+        <div id="quiz-feedback" class="hidden rounded-2xl bg-blush/10 border border-blush/35 px-4 py-3 text-sm text-blush text-center leading-relaxed"></div>
+
+        <button
+          id="quiz-next-btn"
+          type="button"
+          class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-blush to-gold text-midnight font-semibold text-sm tracking-wide shadow-lg hover:opacity-95 transition active:scale-[0.98]"
+        >
+          Continue ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 3: FLIP CARDS — "REASONS I LOVE YOU"
+         ============================================================ -->
+    <section id="screen-3" class="screen flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <p class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Step 2 of 3</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cream">
+          Reasons I Love You
+        </h2>
+        <p class="text-xs text-cream/65">Tap all 4 cards to reveal what's behind them</p>
+      </div>
+
+      <div id="flip-cards-grid" class="grid grid-cols-2 gap-3.5">
+        <!-- Populated dynamically from APP_CONFIG -->
+      </div>
+
+      <div class="pt-1 flex flex-col items-center gap-2">
+        <span id="cards-counter" class="text-xs text-gold/85">0 / 4 revealed</span>
+        <button
+          id="to-letter-btn"
+          type="button"
+          disabled
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blush to-gold text-midnight font-semibold text-sm tracking-wide shadow-lg transition active:scale-[0.98] disabled:opacity-35 disabled:cursor-not-allowed"
+        >
+          Unlock Your Love Letter 💌
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 4: SEALED LOVE LETTER + MAKE A WISH
+         ============================================================ -->
+    <section id="screen-4" class="screen flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <p class="text-xs uppercase tracking-[0.2em] text-gold font-medium">Final Surprise</p>
+        <h2 id="letter-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-cream">
+          Tap the wax seal to open
+        </h2>
+      </div>
+
+      <!-- Envelope Stage -->
+      <div id="envelope-stage" class="py-4">
+        <div id="envelope" class="envelope-wrapper">
+          <div class="envelope-flap"></div>
+          <div class="envelope-body flex items-end justify-center pb-5">
+            <p class="font-script text-2xl text-gold/85">For Isa</p>
+          </div>
+          <div class="wax-seal">❤️</div>
+        </div>
+        <p class="text-center text-xs text-cream/55 mt-4 animate-pulse">Sealed with love for 2027</p>
+      </div>
+
+      <!-- Opened Letter Paper (hidden until envelope tapped) -->
+      <div id="letter-paper" class="hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border-gold/35">
+        <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+          <span id="letter-salutation" class="font-script text-2xl text-blush">My Dearest Isa,</span>
+          <span class="text-[11px] uppercase tracking-widest text-gold">2027</span>
+        </div>
+
+        <p id="typewriter-body" class="text-sm sm:text-[15px] leading-relaxed text-cream/92 min-h-[130px] whitespace-pre-line font-light"></p>
+
+        <div class="pt-1 text-right">
+          <p class="text-xs text-cream/60">Always yours,</p>
+          <p id="letter-signature" class="font-script text-2xl text-gold">Rayan</p>
+        </div>
+
+        <!-- Make a Wish for 2027 -->
+        <div class="mt-4 pt-4 border-t border-gold/20 space-y-3">
+          <p class="text-xs font-medium text-gold uppercase tracking-wider text-center">
+            ✨ Make a Wish for 2027
+          </p>
+          <div class="flex gap-2">
+            <input
+              id="wish-input"
+              type="text"
+              maxlength="80"
+              placeholder="Write a wish for us..."
+              class="flex-1 px-4 py-2.5 rounded-xl bg-midnight/80 border border-gold/30 text-sm text-cream placeholder:text-cream/40 focus:outline-none focus:border-blush"
+            />
+            <button
+              id="release-wish-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-gold text-midnight font-semibold text-xs whitespace-nowrap hover:bg-gold/90 transition active:scale-95"
+            >
+              Release Lantern
+            </button>
+          </div>
+          <p id="wish-confirmation" class="hidden text-xs text-center text-blush">
+            Your wish is floating into the 2027 night sky ✨
+          </p>
+        </div>
+
+        <button
+          id="to-finale-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blush to-gold text-midnight font-semibold text-sm tracking-wide shadow-lg hover:opacity-95 transition active:scale-[0.98]"
+        >
+          Celebrate 2027 Together 🥂
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SCREEN 5: FINALE
+         ============================================================ -->
+    <section id="screen-5" class="screen flex-col items-center text-center gap-6">
+      <div class="glow-pulse w-28 h-28 rounded-full bg-gradient-to-br from-blush/25 to-gold/20 border border-gold/50 flex items-center justify-center text-6xl">
+        ❤️
+      </div>
+
+      <div class="space-y-3">
+        <p class="text-xs uppercase tracking-[0.22em] text-gold font-medium">Happy New Year 2027</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream leading-tight">
+          Here's to us and 2027,<br />always <span class="text-blush">❤️</span>
+        </h2>
+        <p id="finale-note" class="text-sm text-cream/75 max-w-xs mx-auto leading-relaxed">
+          Thank you for making 2026 so special. I can't wait for every laugh, hug, and memory waiting for us this year.
+        </p>
+      </div>
+
+      <div class="flex flex-col w-full gap-3 pt-2">
+        <button
+          id="confetti-again-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-blush to-gold text-midnight font-semibold text-sm tracking-wide shadow-lg hover:opacity-95 transition active:scale-[0.98]"
+        >
+          More Golden Confetti ✨
+        </button>
+        <button
+          id="replay-btn"
+          type="button"
+          class="w-full py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-gold/30 text-cream text-sm font-medium transition active:scale-[0.98]"
+        >
+          Replay Surprise ↺
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="relative z-10 pb-5 pt-2 text-[11px] text-cream/40 text-center">
+    Made with love • Tap anywhere for hearts
+  </footer>
+
+  <script>
+    /* =====================================================================
+       PERSONALIZED CONFIG
+       ===================================================================== */
+    const APP_CONFIG = {
+      theirName: "Isa",
+      yourName: "Rayan",
+      letterBody:
+        "HAPPY NEW YEARR ISAA MLL,
+
+I honestly didn't expect 2026 to end with someone as special as you. You came into my life and made its final chapter so much brighter than I ever expected.
+
+Even with the distance and our different time zones, every little moment with you means so much to me. I'm grateful for every conversation, every laugh, and every memory we've made.
+
+Thank you for making the ending of my 2026 unforgettable. I hope 2027 brings us even more memories, happiness, and moments together.
+
+I'm so glad I met you, I love you. ❤️",
+      quiz: [
+        {
+          question: "First honest question... who fell harder?",
+          options: [
+            { label: "Definitely me 🙈", reply: "Okay cute, I'll let you believe that... even though we both know I was gone from day one! 😉" },
+            { label: "Obviously you 😌", reply: "Caught red-handed! Guilty as charged—and honestly I wouldn't change a thing. ❤️" },
+            { label: "Both of us equally 💕", reply: "The sweetest answer possible. Best plot twist of my life! ✨" }
+          ]
+        },
+        {
+          question: "What was the very best part of 2026?",
+          options: [
+            { label: "Our favorite laughs 😂", reply: "Still smiling just thinking about them. Let's beat our record in 2027!" },
+            { label: "Spending time together 🫂", reply: "Literally my favorite place to be is wherever you are." },
+            { label: "All of it, with you 🌙", reply: "Perfect answer—you just unlocked your secret letter! 💌" }
+          ]
+        }
+      ],
+      cards: [
+        { icon: "😊", front: "Your Smile", back: "One look at you smiling and my entire day instantly gets ten times better." },
+        { icon: "✨", front: "Your Kindness", back: "The gentle way you care for the people you love is my favorite thing about you." },
+        { icon: "😂", front: "Our Laughs", back: "Nobody else gets my humor like you do. Even boring days feel fun with you." },
+        { icon: "🏠", front: "Safe Space", back: "No matter how chaotic life gets, being with you always feels like home." }
+      ]
+    };
+
+    /* =====================================================================
+       STATE & ELEMENTS
+       ===================================================================== */
+    let currentScreen = 1;
+    let quizIndex = 0;
+    let flippedCount = 0;
+    let letterOpened = false;
+    let typewriterTimer = null;
+
+    const screens = [1, 2, 3, 4, 5].map((n) => document.getElementById(`screen-${n}`));
+    const dots = document.querySelectorAll('#progress-dots .dot');
+
+    /* =====================================================================
+       AMBIENT STARFIELD & FLOATING HEARTS
+       ===================================================================== */
+    function initStarfield() {
+      const container = document.getElementById('starfield');
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random() * 2.5 + 1;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty('--duration', `${Math.random() * 3.5 + 2.5}s`);
+        star.style.setProperty('--delay', `${Math.random() * 4}s`);
+        if (i % 5 === 0) star.style.background = '#E7C98B';
+        if (i % 7 === 0) star.style.background = '#F6C6D0';
+        container.appendChild(star);
+      }
+    }
+
+    function spawnHeart(x, y) {
+      const glyphs = ['❤️', '✨', '💕', '💖', '🌸'];
+      const el = document.createElement('span');
+      el.className = 'floating-heart';
+      el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.setProperty('--dx', `${(Math.random() - 0.5) * 70}px`);
+      el.style.setProperty('--rot', `${(Math.random() - 0.5) * 40}deg`);
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1300);
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      spawnHeart(e.clientX, e.clientY);
+    });
+
+    /* =====================================================================
+       NAVIGATION
+       ===================================================================== */
+    function goToScreen(num) {
+      screens.forEach((s, idx) => {
+        if (idx + 1 === num) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+
+      dots.forEach((d, idx) => {
+        if (idx + 1 === num) {
+          d.classList.remove('w-2', 'bg-cream/25');
+          d.classList.add('w-6', 'bg-gold');
+        } else if (idx + 1 < num) {
+          d.classList.remove('w-6', 'bg-cream/25');
+          d.classList.add('w-2', 'bg-blush');
+        } else {
+          d.classList.remove('w-6', 'bg-gold', 'bg-blush');
+          d.classList.add('w-2', 'bg-cream/25');
+        }
+      });
+
+      currentScreen = num;
+      if (num === 5) {
+        fireConfetti();
+      }
+    }
+
+    /* =====================================================================
+       TEXT SYNC FROM CONFIG
+       ===================================================================== */
+    function applyConfigToDOM() {
+      document.getElementById('welcome-title').innerHTML =
+        `Happy New Year,<br /><span class="text-gold italic">${escapeHtml(APP_CONFIG.theirName)}</span>`;
+      document.getElementById('letter-salutation').textContent = `My Dearest ${APP_CONFIG.theirName},`;
+      document.getElementById('letter-signature').textContent = APP_CONFIG.yourName;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /* =====================================================================
+       SCREEN 2: QUIZ LOGIC
+       ===================================================================== */
+    function renderQuizQuestion() {
+      const q = APP_CONFIG.quiz[quizIndex];
+      document.getElementById('quiz-step-label').textContent = `Question ${quizIndex + 1} of ${APP_CONFIG.quiz.length}`;
+      document.getElementById('quiz-question').textContent = q.question;
+
+      const optionsWrap = document.getElementById('quiz-options');
+      const feedback = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('quiz-next-btn');
+
+      optionsWrap.innerHTML = '';
+      feedback.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl bg-midnight/75 hover:bg-blush/15 border border-gold/25 hover:border-blush/60 text-sm text-cream transition active:scale-[0.98]';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          Array.from(optionsWrap.children).forEach((b) => {
+            b.classList.remove('border-blush', 'bg-blush/20');
+          });
+          btn.classList.add('border-blush', 'bg-blush/20');
+          feedback.textContent = opt.reply;
+          feedback.classList.remove('hidden');
+          nextBtn.textContent = quizIndex < APP_CONFIG.quiz.length - 1 ? 'Next Question →' : 'See Reasons I Love You ✨';
+          nextBtn.classList.remove('hidden');
+        });
+        optionsWrap.appendChild(btn);
+      });
+    }
+
+    document.getElementById('quiz-next-btn').addEventListener('click', () => {
+      if (quizIndex < APP_CONFIG.quiz.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        goToScreen(3);
+      }
+    });
+
+    /* =====================================================================
+       SCREEN 3: 3D FLIP CARDS
+       ===================================================================== */
+    function renderFlipCards() {
+      const grid = document.getElementById('flip-cards-grid');
+      grid.innerHTML = '';
+      flippedCount = 0;
+      updateCardsCounter();
+
+      APP_CONFIG.cards.forEach((card) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flip-card h-40 sm:h-44';
+        wrapper.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-face glass-panel flex flex-col items-center justify-center gap-2 p-3 text-center border-gold/30 hover:border-blush/60 transition">
+              <span class="text-3xl">${card.icon}</span>
+              <span class="font-serif text-sm text-gold">${escapeHtml(card.front)}</span>
+              <span class="text-[10px] uppercase tracking-widest text-cream/45">Tap to flip</span>
+            </div>
+            <div class="flip-face flip-back bg-gradient-to-br from-blush/25 via-midnight-light to-gold/20 border border-blush/55 flex flex-col items-center justify-center p-3.5 text-center shadow-xl">
+              <p class="text-xs sm:text-[13px] leading-relaxed text-cream">${escapeHtml(card.back)}</p>
+            </div>
+          </div>
+        `;
+        wrapper.addEventListener('click', () => {
+          if (!wrapper.classList.contains('flipped')) {
+            wrapper.classList.add('flipped');
+            flippedCount++;
+            updateCardsCounter();
+          } else {
+            wrapper.classList.remove('flipped');
+          }
+        });
+        grid.appendChild(wrapper);
+      });
+    }
+
+    function updateCardsCounter() {
+      const total = APP_CONFIG.cards.length;
+      const done = Math.min(flippedCount, total);
+      document.getElementById('cards-counter').textContent = `${done} / ${total} revealed`;
+      const btn = document.getElementById('to-letter-btn');
+      btn.disabled = done < total;
+    }
+
+    /* =====================================================================
+       SCREEN 4: ENVELOPE, TYPEWRITER & WISH LANTERN
+       ===================================================================== */
+    function startTypewriter(text) {
+      clearInterval(typewriterTimer);
+      const target = document.getElementById('typewriter-body');
+      target.textContent = '';
+      target.classList.add('type-cursor');
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        if (i < text.length) {
+          target.textContent += text.charAt(i);
+          i++;
+        } else {
+          clearInterval(typewriterTimer);
+          target.classList.remove('type-cursor');
+        }
+      }, 28);
+    }
+
+    document.getElementById('envelope').addEventListener('click', () => {
+      if (letterOpened) return;
+      letterOpened = true;
+      const env = document.getElementById('envelope');
+      env.classList.add('open');
+      setTimeout(() => {
+        document.getElementById('envelope-stage').classList.add('hidden');
+        document.getElementById('letter-paper').classList.remove('hidden');
+        document.getElementById('letter-heading').textContent = 'A note just for you 💌';
+        startTypewriter(APP_CONFIG.letterBody);
+      }, 750);
+    });
+
+    document.getElementById('release-wish-btn').addEventListener('click', () => {
+      const input = document.getElementById('wish-input');
+      const wishText = input.value.trim() || 'Happiness & love in 2027';
+      const lantern = document.createElement('div');
+      lantern.className = 'wish-lantern flex flex-col items-center';
+      lantern.style.setProperty('--drift', `${(Math.random() - 0.5) * 140}px`);
+      lantern.innerHTML = `
+        <div class="px-3.5 py-2 rounded-2xl bg-gradient-to-b from-gold to-blush text-midnight text-xs font-semibold shadow-[0_0_30px_rgba(231,201,139,0.9)] max-w-[190px] text-center">
+          🏮 ${escapeHtml(wishText)}
+        </div>
+      `;
+      document.body.appendChild(lantern);
+      setTimeout(() => lantern.remove(), 5600);
+
+      input.value = '';
+      document.getElementById('wish-confirmation').classList.remove('hidden');
+      fireConfetti(60);
+    });
+
+    /* =====================================================================
+       CONFETTI ENGINE (Canvas, Golden & Blush Theme)
+       ===================================================================== */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRAF = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function fireConfetti(amount = 110) {
+      const colors = ['#E7C98B', '#F6C6D0', '#FFF8F0', '#F2B8C6', '#D4AF37'];
+      for (let i = 0; i < amount; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: Math.random() * 7 + 4,
+          h: Math.random() * 5 + 3,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: Math.random() * 3.2 + 2.2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8,
+          opacity: 1
+        });
+      }
+      if (!confettiRAF) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > confettiCanvas.height - 60) p.opacity -= 0.02;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.globalAlpha = Math.max(0, p.opacity);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+
+      confettiPieces = confettiPieces.filter((p) => p.opacity > 0 && p.y < confettiCanvas.height + 30);
+      if (confettiPieces.length > 0) {
+        confettiRAF = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRAF = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    /* =====================================================================
+       BUTTON HOOKS & INIT
+       ===================================================================== */
+    document.getElementById('start-btn').addEventListener('click', () => goToScreen(2));
+    document.getElementById('to-letter-btn').addEventListener('click', () => goToScreen(4));
+    document.getElementById('to-finale-btn').addEventListener('click', () => goToScreen(5));
+    document.getElementById('confetti-again-btn').addEventListener('click', () => fireConfetti(120));
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      quizIndex = 0;
+      letterOpened = false;
+      document.getElementById('envelope').classList.remove('open');
+      document.getElementById('envelope-stage').classList.remove('hidden');
+      document.getElementById('letter-paper').classList.add('hidden');
+      document.getElementById('letter-heading').textContent = 'Tap the wax seal to open';
+      document.getElementById('wish-confirmation').classList.add('hidden');
+      renderQuizQuestion();
+      renderFlipCards();
+      goToScreen(1);
+    });
+
+    window.addEventListener('load', () => {
+      initStarfield();
+      applyConfigToDOM();
+      renderQuizQuestion();
+      renderFlipCards();
+    });
+  </script>
+</body>
+</html>
